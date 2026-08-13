@@ -12,7 +12,6 @@ class ProjectController extends Controller
 {
     public function index()
     {
-        // جلب المشاريع مع الميديا المرتبطة بها لتجنب مشكلة الـ N+1 Query
         $projects = Project::with('media')->latest()->get();
         return view('admin.projects.index', compact('projects'));
     }
@@ -24,13 +23,24 @@ class ProjectController extends Controller
 
     public function store(Request $request)
     {
+        // Increase execution time & memory for large video uploads
+        @ini_set('max_execution_time', '300');
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(300);
+
         $request->validate([
             'title' => 'required|string|max:255',
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048', 
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp,gif,bmp|max:51200', // Up to 50MB
             'tech_stack' => 'required|string|max:255',
             'description' => 'required|string',
-            'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', 
-            'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska|max:204800', 
+            'gallery' => 'nullable|array',
+            'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,bmp|max:51200', // Up to 50MB per photo
+            'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska,video/webm,video/avi,video/mpeg,video/3gpp|max:1048576', // Up to 1GB
+        ], [
+            'image.max' => 'The main thumbnail may not be greater than 50MB.',
+            'gallery.*.max' => 'Each gallery image may not be greater than 50MB.',
+            'video.max' => 'The video demo may not be greater than 1GB.',
+            'video.mimetypes' => 'The video must be a valid video file (MP4, MOV, WEBM, MKV, AVI, etc.).',
         ]);
 
         $mainImagePath = $request->file('image')->store('projects', 'public');
@@ -44,16 +54,18 @@ class ProjectController extends Controller
 
         if ($request->hasFile('gallery')) {
             foreach ($request->file('gallery') as $galleryFile) {
-                $path = $galleryFile->store('projects/media', 'public');
-                ProjectMedia::create([
-                    'project_id' => $project->id,
-                    'file_path' => $path,
-                    'type' => 'image',
-                ]);
+                if ($galleryFile && $galleryFile->isValid()) {
+                    $path = $galleryFile->store('projects/media', 'public');
+                    ProjectMedia::create([
+                        'project_id' => $project->id,
+                        'file_path' => $path,
+                        'type' => 'image',
+                    ]);
+                }
             }
         }
 
-        if ($request->hasFile('video')) {
+        if ($request->hasFile('video') && $request->file('video')->isValid()) {
             $videoPath = $request->file('video')->store('projects/media', 'public');
             ProjectMedia::create([
                 'project_id' => $project->id,
@@ -62,37 +74,43 @@ class ProjectController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.projects.index')->with('success', 'Project created successfully with its media items!');
+        return redirect()->route('admin.projects.index')->with('success', 'Project created successfully with all media items!');
     }
 
-    // 4. دالة عرض صفحة التعديل المضافة حديثاً
     public function edit(Project $project)
     {
-        // نمرر المشروع الحالي، ويمكنك الوصول للميديا في الـ blade عبر $project->media
+        $project->load('media');
         return view('admin.projects.edit', compact('project'));
     }
 
-    // 5. دالة معالجة التحديث المضافة حديثاً
     public function update(Request $request, Project $project)
     {
+        @ini_set('max_execution_time', '300');
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(300);
+
         $request->validate([
             'title' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // اختياري عند التعديل
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,bmp|max:51200', 
             'tech_stack' => 'required|string|max:255',
             'description' => 'required|string',
-            'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', 
-            'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska|max:204800', 
+            'gallery' => 'nullable|array',
+            'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,bmp|max:51200', 
+            'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska,video/webm,video/avi,video/mpeg,video/3gpp|max:1048576', 
+        ], [
+            'image.max' => 'The main thumbnail may not be greater than 50MB.',
+            'gallery.*.max' => 'Each gallery image may not be greater than 50MB.',
+            'video.max' => 'The video demo may not be greater than 1GB.',
+            'video.mimetypes' => 'The video must be a valid video file (MP4, MOV, WEBM, MKV, AVI, etc.).',
         ]);
 
-        // تحديث البيانات الأساسية للمشروع
         $projectData = [
             'title' => $request->title,
             'tech_stack' => $request->tech_stack,
             'description' => $request->description,
         ];
 
-        // إذا قام المسؤول برفع غلاف جديد، احذف القديم وخزّن الجديد
-        if ($request->hasFile('image')) {
+        if ($request->hasFile('image') && $request->file('image')->isValid()) {
             if ($project->image) {
                 Storage::disk('public')->delete($project->image);
             }
@@ -101,20 +119,20 @@ class ProjectController extends Controller
 
         $project->update($projectData);
 
-        // إذا تم رفع صور جديدة للمعرض، أضفها للمشروع دون مساس الصور القديمة
         if ($request->hasFile('gallery')) {
             foreach ($request->file('gallery') as $galleryFile) {
-                $path = $galleryFile->store('projects/media', 'public');
-                ProjectMedia::create([
-                    'project_id' => $project->id,
-                    'file_path' => $path,
-                    'type' => 'image',
-                ]);
+                if ($galleryFile && $galleryFile->isValid()) {
+                    $path = $galleryFile->store('projects/media', 'public');
+                    ProjectMedia::create([
+                        'project_id' => $project->id,
+                        'file_path' => $path,
+                        'type' => 'image',
+                    ]);
+                }
             }
         }
 
-        // إذا تم رفع فيديو جديد، احذف الفيديو القديم من السيرفر والجدول أولاً، ثم ارفع الجديد
-        if ($request->hasFile('video')) {
+        if ($request->hasFile('video') && $request->file('video')->isValid()) {
             $oldVideo = $project->media()->where('type', 'video')->first();
             if ($oldVideo) {
                 Storage::disk('public')->delete($oldVideo->file_path);
@@ -129,7 +147,17 @@ class ProjectController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.projects.index')->with('success', 'Project updated successfully!');
+        return redirect()->route('admin.projects.index')->with('success', 'Project updated successfully with media!');
+    }
+
+    public function deleteMedia(ProjectMedia $media)
+    {
+        if (Storage::disk('public')->exists($media->file_path)) {
+            Storage::disk('public')->delete($media->file_path);
+        }
+        $media->delete();
+
+        return back()->with('success', 'Media item removed successfully!');
     }
 
     public function destroy(Project $project)
