@@ -39,9 +39,6 @@
 }
 
 /* قائمة الروابط (Navigation Links) */
-.nav-menu {
-    @apply flex items-center gap-4 md:gap-6 text-xs md:text-sm font-semibold text-slate-400;
-}
 
 .nav-item {
     @apply transition-colors hover:text-indigo-400;
@@ -56,3 +53,20 @@
 .portfolio-footer {
     @apply w-full bg-slate-950 border-t border-slate-900/60 py-6 text-center text-xs text-slate-500;
 }
+
+/* ------------------------------------------------------------- */
+/* القائمة المتجاوبة للجوال والأنيميشن الخاص بـ Hamburger Menu  */
+/* ------------------------------------------------------------- */
+
+/* أنيميشن زر الهامبرغر */
+#menu-toggle.open .line-1 {
+    transform: translateY(8px) rotate(45deg);
+}
+#menu-toggle.open .line-2 {
+    opacity: 0;
+}
+#menu-toggle.open .line-3 {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+

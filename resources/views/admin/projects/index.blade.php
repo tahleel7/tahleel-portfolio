@@ -1,25 +1,21 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard - Manage Projects</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-950 text-slate-100 p-6 md:p-12 text-left">
-    <div class="max-w-6xl mx-auto">
-        <div class="flex justify-between items-center mb-10 pb-6 border-b border-slate-800">
-            <div>
-                <h1 class="text-2xl font-bold text-white">Admin Dashboard</h1>
-                <p class="text-slate-400 text-xs mt-1">Dynamically manage portfolio items</p>
-            </div>
-            <a href="{{ route('admin.projects.create') }}" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">➕ Add New Project</a>
+@extends('admin.layout')
+
+@section('title', 'Manage Projects')
+
+@section('content')
+<div class="max-w-6xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-slate-800">
+        <div>
+            <h2 class="text-2xl font-bold text-white">Projects &amp; Systems</h2>
+            <p class="text-xs text-slate-400 mt-1">Manage featured showcase projects, galleries, and video demos.</p>
         </div>
+        <a href="{{ route('admin.projects.create') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all shadow-lg shadow-indigo-600/20">
+            ➕ Add New Project
+        </a>
+    </div>
 
-        @if(session('success'))
-            <div class="mb-6 p-4 bg-emerald-950/40 border border-emerald-500/20 text-emerald-400 rounded-xl text-xs">✨ {{ session('success') }}</div>
-        @endif
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+        <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
                     <tr class="bg-slate-950 border-b border-slate-800 text-slate-400 text-xs font-mono uppercase">
@@ -66,15 +62,15 @@
                             
                             <td class="p-4">
                                 <div class="flex items-center justify-center gap-2">
-                                    <a href="{{ route('admin.projects.edit', $project->id) }}" class="bg-blue-500/10 hover:bg-blue-600 text-blue-400 hover:text-white px-3 py-1.5 rounded-lg text-xs transition-all border border-blue-500/20 font-medium">
+                                    <a href="{{ route('admin.projects.edit', $project->id) }}" class="bg-indigo-500/10 hover:bg-indigo-600 text-indigo-400 hover:text-white px-3 py-1.5 rounded-lg text-xs transition-all border border-indigo-500/20 font-medium">
                                         ✏️ Edit
                                     </a>
 
                                     <form action="{{ route('admin.projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Delete this project permanently?');" class="inline">
                                         @csrf 
                                         @method('DELETE')
-                                        <button type="submit" class="bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white px-3 py-1.5 rounded-lg text-xs transition-all border border-red-500/20 font-medium">
-                                            🗑 Delete
+                                        <button type="submit" class="bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white px-3 py-1.5 rounded-lg text-xs transition-all border border-rose-500/20 font-medium">
+                                            🗑️ Delete
                                         </button>
                                     </form>
                                 </div>
@@ -89,5 +85,5 @@
             </table>
         </div>
     </div>
-</body>
-</html>
+</div>
+@endsection
