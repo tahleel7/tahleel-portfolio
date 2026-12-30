@@ -479,10 +479,10 @@
                 <!-- Project Filter Tabs -->
                 <div class="flex flex-wrap gap-2" id="project-filters">
                     <button type="button" data-filter="all" class="proj-filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition-all cursor-pointer">{{ $settings['projects_filter_all'] ?? 'All Projects' }}</button>
-                    <button type="button" data-filter="enterprise" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_enterprise'] ?? 'Enterprise & Web' }}</button>
-                    <button type="button" data-filter="ai" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_ai'] ?? 'AI & Deep Learning' }}</button>
-                    <button type="button" data-filter="healthtech" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_healthtech'] ?? 'Desktop & HealthTech' }}</button>
-                    <button type="button" data-filter="academic" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_academic'] ?? 'Academic & Early' }}</button>
+                    <button type="button" data-filter="enterprise" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_enterprise'] ?? 'Enterprise & Web' }}</button>
+                    <button type="button" data-filter="ai" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_ai'] ?? 'AI & Deep Learning' }}</button>
+                    <button type="button" data-filter="healthtech" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_healthtech'] ?? 'Desktop & HealthTech' }}</button>
+                    <button type="button" data-filter="academic" class="proj-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">{{ $settings['projects_filter_academic'] ?? 'Academic & Early' }}</button>
                 </div>
             </div>
 
@@ -659,7 +659,7 @@
                             $liveUrl = null;
                             if (preg_match('/https?:\/\/[^\s]+/i', $subtitle, $matches)) {
                                 $liveUrl = rtrim($matches[0], '.,)');
-                                $subtitle = trim(preg_replace('/\s*[—–-]\s*https?:\/\/[^\s]+/i', '', $subtitle));
+                                $subtitle = trim(preg_replace('/\s*[—–-]\s*https?:\/\/[^\s]+/iu', '', $subtitle));
                             }
                         @endphp
                         <div class="proj-card bg-white border-2 border-sky-200/90 hover:border-sky-400 rounded-2xl p-6 shadow-md shadow-sky-900/5 hover:shadow-xl hover:shadow-sky-500/10 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between" data-category="{{ $projCat }}" data-aos="fade-up">
@@ -879,11 +879,11 @@
                 const filter = btn.getAttribute('data-filter');
 
                 buttons.forEach(b => {
-                    b.classList.remove('bg-sky-600', 'text-white');
+                    b.classList.remove('bg-sky-600', 'text-white', 'active');
                     b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
                 });
-                btn.classList.add('bg-sky-600', 'text-white');
-                btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                btn.classList.remove('bg-white', 'bg-slate-50', 'text-slate-600', 'border', 'border-slate-200');
+                btn.classList.add('bg-sky-600', 'text-white', 'active');
 
                 cards.forEach(card => {
                     const category = card.getAttribute('data-category');
