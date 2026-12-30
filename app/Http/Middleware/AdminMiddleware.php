@@ -13,14 +13,24 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // التحقق مما إذا كانت كلمة المرور المخزنة في الجلسة تطابق الموجودة في الـ .env
-        if ($request->session()->get('admin_authenticated') !== env('ADMIN_PASSWORD')) {
-            
-            // الحل الأفضل: إرجاع صفحة خطأ 403 (Forbidden) مباشرة لمنع الغرباء
-            abort(403, 'عذراً، لا تمتلك صلاحية الوصول لهذه الصفحة.');
-            
-            // أو بدلاً من abort، يمكنكِ التوجيه للرئيسية مباشرة إذا رغبتِ:
-            // return redirect()->route('portfolio.home')->with('error', 'غير مسموح بالدخول.');
+        $configuredPassword = (string) config('admin.password', '');
+
+        // Fail closed if ADMIN_PASSWORD is not configured in .env
+        if ($configuredPassword === '') {
+            return redirect()
+                ->route('admin.login')
+                ->withErrors(['password' => 'Admin access is locked: please set ADMIN_PASSWORD in the server .env file.']);
+        }
+
+        // Strict boolean check (never compares null === null)
+        if ($request->session()->get('admin_authenticated') !== true) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
+            return redirect()
+                ->guest(route('admin.login'))
+                ->with('info', 'Please sign in to access the admin dashboard.');
         }
 
         return $next($request);

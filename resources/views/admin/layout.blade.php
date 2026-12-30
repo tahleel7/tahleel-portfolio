@@ -53,6 +53,12 @@
                         <span>Live Site</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                     </a>
+                    <form action="{{ route('admin.logout') }}" method="POST" class="inline shrink-0">
+                        @csrf
+                        <button type="submit" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 transition-all cursor-pointer">
+                            Logout
+                        </button>
+                    </form>
                 </nav>
 
                 <!-- Mobile Actions (Live + Hamburger Menu) -->
@@ -85,6 +91,12 @@
                 <a href="{{ route('admin.experiences.index') }}" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.experiences.*') ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/20' : 'bg-sky-50/40 text-slate-700 hover:bg-sky-50 hover:text-sky-700' }}">
                     Experience
                 </a>
+                <form action="{{ route('admin.logout') }}" method="POST" class="mt-1 pt-2 border-t border-sky-100">
+                    @csrf
+                    <button type="submit" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 transition-all cursor-pointer">
+                        Logout
+                    </button>
+                </form>
             </nav>
         </div>
     </header>

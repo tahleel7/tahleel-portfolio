@@ -2,34 +2,33 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\ExperienceController;
 use App\Http\Controllers\Admin\ContentController;
-use Illuminate\Http\Request;
 
 // 1. الواجهة العامة للمستخدمين (Guest View)
 Route::get('/', [PortfolioController::class, 'index'])->name('portfolio.home');
 Route::get('/download-cv', [PortfolioController::class, 'downloadCv'])->name('portfolio.download-cv');
 
-// 2. الرابط السري لتفعيل الجلسة (خارج مجموعة الحماية)
-Route::get('/admin/login-secret', function (Request $request) {
-    $password = $request->query('password');
+// 2. بوابة تسجيل الدخول والخروج للأدمن
+Route::get('/admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login');
+Route::post('/admin/login', [AuthController::class, 'login'])->name('admin.login.submit');
+Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
-    if ($password === env('ADMIN_PASSWORD')) {
-        // تخزين التحقق في الجلسة
-        $request->session()->put('admin_authenticated', $password);
-        return redirect()->route('admin.projects.index')->with('success', 'تم التحقق بنجاح! مرحباً بك.');
-    }
-
-    abort(403, 'كلمة المرور غير صحيحة.');
+// تحويل الرابط القديم إلى صفحة تسجيل الدخول الآمنة (عدم تمرير كلمة المرور في الرابط)
+Route::get('/admin/login-secret', function () {
+    return redirect()->route('admin.login');
 })->name('admin.secret.login');
 
-
-// 3. واجهات التحكم المحمية الخاصة بمسؤول النظام 
+// 3. جميع واجهات التحكم المحمية الخاصة بمسؤول النظام
 Route::group(['prefix' => 'dashboard', 'as' => 'admin.', 'middleware' => ['admin']], function () {
-    
+    Route::get('/', function () {
+        return redirect()->route('admin.projects.index');
+    })->name('home');
+
     // إدارة الملف الشخصي والنبذة
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -47,7 +46,7 @@ Route::group(['prefix' => 'dashboard', 'as' => 'admin.', 'middleware' => ['admin
     // إدارة الخبرات العملية والتطوع
     Route::resource('experiences', ExperienceController::class)->except(['show']);
 
-    // مسار عرض جدول المشاريع بالكامل
+    // إدارة المشاريع والمعرض
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
