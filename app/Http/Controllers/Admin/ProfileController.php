@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Profile;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,7 +13,8 @@ class ProfileController extends Controller
     public function edit()
     {
         $profile = Profile::first() ?? new Profile();
-        return view('admin.profile.edit', compact('profile'));
+        $siteFavicon = SiteSetting::where('key', 'site_favicon')->value('value') ?: 'favicon.ico';
+        return view('admin.profile.edit', compact('profile', 'siteFavicon'));
     }
 
     public function update(Request $request)
@@ -33,6 +35,7 @@ class ProfileController extends Controller
             'youtube_url' => 'nullable|url|max:255',
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
             'hero_bg_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'favicon' => 'nullable|file|mimes:ico,png,jpg,jpeg,svg,webp|max:2048',
             'cv_file' => 'nullable|file|mimes:pdf|max:10240',
         ]);
 
@@ -64,6 +67,15 @@ class ProfileController extends Controller
 
         if ($request->hasFile('cv_file')) {
             $data['cv_file'] = $request->file('cv_file')->store('cv', 'public');
+        }
+
+        if ($request->hasFile('favicon') && $request->file('favicon')->isValid()) {
+            $oldFavicon = SiteSetting::where('key', 'site_favicon')->value('value');
+            if ($oldFavicon && str_starts_with($oldFavicon, 'settings/') && Storage::disk('public')->exists($oldFavicon)) {
+                Storage::disk('public')->delete($oldFavicon);
+            }
+            $faviconPath = $request->file('favicon')->store('settings', 'public');
+            SiteSetting::setValue('site_favicon', $faviconPath, 'navigation');
         }
 
         $profile->fill($data);

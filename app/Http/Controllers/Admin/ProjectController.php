@@ -36,11 +36,15 @@ class ProjectController extends Controller
             'gallery' => 'nullable|array',
             'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,bmp|max:51200', // Up to 50MB per photo
             'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska,video/webm,video/avi,video/mpeg,video/3gpp|max:1048576', // Up to 1GB
+            'videos' => 'nullable|array',
+            'videos.*' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska,video/webm,video/avi,video/mpeg,video/3gpp|max:1048576',
         ], [
             'image.max' => 'The main thumbnail may not be greater than 50MB.',
             'gallery.*.max' => 'Each gallery image may not be greater than 50MB.',
             'video.max' => 'The video demo may not be greater than 1GB.',
             'video.mimetypes' => 'The video must be a valid video file (MP4, MOV, WEBM, MKV, AVI, etc.).',
+            'videos.*.max' => 'Each video demo may not be greater than 1GB.',
+            'videos.*.mimetypes' => 'Each video must be a valid video file (MP4, MOV, WEBM, MKV, AVI, etc.).',
         ]);
 
         $mainImagePath = $request->file('image')->store('projects', 'public');
@@ -74,6 +78,19 @@ class ProjectController extends Controller
             ]);
         }
 
+        if ($request->hasFile('videos')) {
+            foreach ($request->file('videos') as $videoFile) {
+                if ($videoFile && $videoFile->isValid()) {
+                    $videoPath = $videoFile->store('projects/media', 'public');
+                    ProjectMedia::create([
+                        'project_id' => $project->id,
+                        'file_path' => $videoPath,
+                        'type' => 'video',
+                    ]);
+                }
+            }
+        }
+
         return redirect()->route('admin.projects.index')->with('success', 'Project created successfully with all media items!');
     }
 
@@ -97,11 +114,15 @@ class ProjectController extends Controller
             'gallery' => 'nullable|array',
             'gallery.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,bmp|max:51200', 
             'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska,video/webm,video/avi,video/mpeg,video/3gpp|max:1048576', 
+            'videos' => 'nullable|array',
+            'videos.*' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/ogg,video/x-matroska,video/webm,video/avi,video/mpeg,video/3gpp|max:1048576',
         ], [
             'image.max' => 'The main thumbnail may not be greater than 50MB.',
             'gallery.*.max' => 'Each gallery image may not be greater than 50MB.',
             'video.max' => 'The video demo may not be greater than 1GB.',
             'video.mimetypes' => 'The video must be a valid video file (MP4, MOV, WEBM, MKV, AVI, etc.).',
+            'videos.*.max' => 'Each video demo may not be greater than 1GB.',
+            'videos.*.mimetypes' => 'Each video must be a valid video file (MP4, MOV, WEBM, MKV, AVI, etc.).',
         ]);
 
         $projectData = [
@@ -133,18 +154,25 @@ class ProjectController extends Controller
         }
 
         if ($request->hasFile('video') && $request->file('video')->isValid()) {
-            $oldVideo = $project->media()->where('type', 'video')->first();
-            if ($oldVideo) {
-                Storage::disk('public')->delete($oldVideo->file_path);
-                $oldVideo->delete();
-            }
-
             $videoPath = $request->file('video')->store('projects/media', 'public');
             ProjectMedia::create([
                 'project_id' => $project->id,
                 'file_path' => $videoPath,
                 'type' => 'video',
             ]);
+        }
+
+        if ($request->hasFile('videos')) {
+            foreach ($request->file('videos') as $videoFile) {
+                if ($videoFile && $videoFile->isValid()) {
+                    $videoPath = $videoFile->store('projects/media', 'public');
+                    ProjectMedia::create([
+                        'project_id' => $project->id,
+                        'file_path' => $videoPath,
+                        'type' => 'video',
+                    ]);
+                }
+            }
         }
 
         return redirect()->route('admin.projects.index')->with('success', 'Project updated successfully with media!');

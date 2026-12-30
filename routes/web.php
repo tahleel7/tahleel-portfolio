@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\ExperienceController;
+use App\Http\Controllers\Admin\ContentController;
 use Illuminate\Http\Request;
 
 // 1. الواجهة العامة للمستخدمين (Guest View)
@@ -32,6 +33,10 @@ Route::group(['prefix' => 'dashboard', 'as' => 'admin.', 'middleware' => ['admin
     // إدارة الملف الشخصي والنبذة
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // إدارة جميع العناوين والأقسام والمحتوى الثابت ديناميكياً
+    Route::get('/content', [ContentController::class, 'edit'])->name('content.edit');
+    Route::put('/content', [ContentController::class, 'update'])->name('content.update');
 
     // إدارة المهارات والتقنيات
     Route::get('/skills', [SkillController::class, 'index'])->name('skills.index');

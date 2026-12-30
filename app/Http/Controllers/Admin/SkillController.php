@@ -18,7 +18,7 @@ class SkillController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'category' => 'required|in:frontend,backend,datascience,tools',
+            'category' => 'required|in:languages,frontend,backend,databases,datascience,delivery,tools',
             'sort_order' => 'nullable|integer',
         ]);
 
@@ -35,7 +35,7 @@ class SkillController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'category' => 'required|in:frontend,backend,datascience,tools',
+            'category' => 'required|in:languages,frontend,backend,databases,datascience,delivery,tools',
             'sort_order' => 'nullable|integer',
         ]);
 

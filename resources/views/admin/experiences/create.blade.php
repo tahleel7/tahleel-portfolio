@@ -3,51 +3,52 @@
 @section('title', 'Add Experience')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="w-full max-w-4xl mx-auto space-y-5">
 
-    <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+    <div class="flex items-center justify-between pb-4 border-b border-sky-100">
         <div>
-            <h2 class="text-2xl font-bold text-white">Add Experience</h2>
-            <p class="text-xs text-slate-400 mt-1">Add a new career or volunteering role.</p>
+            <span class="text-sky-600 text-[11px] font-bold tracking-widest uppercase">New Timeline Entry</span>
+            <h2 class="text-2xl font-black text-slate-900 mt-0.5">Add Experience</h2>
+            <p class="text-xs text-slate-500 mt-1">Add a new career, academic, or volunteering role.</p>
         </div>
-        <a href="{{ route('admin.experiences.index') }}" class="text-xs text-slate-400 hover:text-white transition-colors">
+        <a href="{{ route('admin.experiences.index') }}" class="text-xs font-semibold text-slate-500 hover:text-sky-600 transition-colors">
             &larr; Back to list
         </a>
     </div>
 
-    <form action="{{ route('admin.experiences.store') }}" method="POST" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+    <form action="{{ route('admin.experiences.store') }}" method="POST" class="bg-white border border-sky-100 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
         @csrf
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-2">Role / Job Title</label>
-                <input type="text" name="role" placeholder="e.g. Senior Laravel Engineer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors" required>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Role / Job Title *</label>
+                <input type="text" name="role" placeholder="e.g. Full-Stack Software Engineer" class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500 transition-all" required>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-2">Organization / Company</label>
-                <input type="text" name="organization" placeholder="e.g. Remote Freelance / Company Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Organization / Company</label>
+                <input type="text" name="organization" placeholder="e.g. Al Fajr College | ICT Department" class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500 transition-all">
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-2">Period / Date Range</label>
-                <input type="text" name="period" placeholder="e.g. 2023 - Present or 2021 - 2023" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors" required>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Period / Date Range *</label>
+                <input type="text" name="period" placeholder="e.g. October 2026 – Present" class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500 transition-all" required>
             </div>
 
             <div class="flex items-center gap-3 pt-6">
-                <input type="checkbox" id="is_current" name="is_current" value="1" class="w-4 h-4 rounded bg-slate-950 border-slate-800 text-indigo-600 focus:ring-indigo-500">
-                <label for="is_current" class="text-xs font-semibold text-slate-300 cursor-pointer">Currently working here</label>
+                <input type="checkbox" id="is_current" name="is_current" value="1" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+                <label for="is_current" class="text-xs font-semibold text-slate-700 cursor-pointer">Currently working in this role</label>
             </div>
         </div>
 
         <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-2">Responsibilities &amp; Achievements (Enter each point on a new line)</label>
-            <textarea name="responsibilities" rows="5" placeholder="Led end-to-end development of web apps&#10;Built standalone Electron.js executables&#10;Mentored junior team members" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors leading-relaxed"></textarea>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Responsibilities &amp; Achievements (one point per line)</label>
+            <textarea name="responsibilities" rows="5" placeholder="Led end-to-end development of web apps&#10;Built standalone Electron.js executables" class="w-full bg-slate-50/70 border border-slate-200 rounded-xl p-4 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500 transition-all leading-relaxed"></textarea>
         </div>
 
-        <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
-            <a href="{{ route('admin.experiences.index') }}" class="px-5 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white transition-colors">Cancel</a>
-            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-lg shadow-indigo-600/25">
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+            <a href="{{ route('admin.experiences.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors">Cancel</a>
+            <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all shadow-sm shadow-sky-600/20 cursor-pointer">
                 Save Experience
             </button>
         </div>
